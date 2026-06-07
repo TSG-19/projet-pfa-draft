@@ -1,0 +1,56 @@
+// prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  nom          String
+  email        String     @unique
+  motDePasse   String
+  role         String     @default("USER")
+
+  documents    Document[]
+  commentaires Comment[]
+}
+
+model Document {
+  id             Int        @id @default(autoincrement())
+  titre          String
+  fileUrl        String
+  dateDeCreation DateTime   @default(now())
+  statut         String     @default("PENDING")
+
+  userId         Int
+  user           User       @relation(fields: [userId], references: [id])
+
+  categorieId    Int
+  categorie      Category   @relation(fields: [categorieId], references: [id])
+
+  commentaires   Comment[]
+}
+
+model Comment {
+  id         Int      @id @default(autoincrement())
+  content    String
+  createdAt  DateTime @default(now())
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id])
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  nom       String
+
+  documents Document[]
+}
